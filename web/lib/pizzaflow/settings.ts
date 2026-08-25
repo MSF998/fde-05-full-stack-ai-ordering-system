@@ -39,12 +39,13 @@ const KEY_MAP: { key: keyof Settings; column: string; validate: (n: number) => b
   { key: "toppingQtyMax", column: "topping_qty_max", validate: (n) => Number.isFinite(n) && n > 0 },
 ];
 
-/** Minimal shape we need from a Supabase client — kept narrow so this module has no hard dependency on @supabase/supabase-js and is easy to unit test with a fake. */
-export type SettingsTableClient = {
-  from(table: "settings"): {
-    select(columns: string): Promise<{ data: { key: string; value: string }[] | null; error: unknown }>;
-  };
-};
+// A real @supabase/supabase-js client's query builder type is deeply generic
+// enough that a narrow structural interface here trips TS2589 ("Type
+// instantiation is excessively deep"). Typing against SupabaseClient
+// directly avoids that; getSettings only ever calls a plain .select(), so
+// callers can still pass any of lib/supabase/{admin,public}.ts's clients.
+import type { SupabaseClient } from "@supabase/supabase-js";
+export type SettingsTableClient = SupabaseClient;
 
 /**
  * Reads the `settings` table and returns a fully-populated Settings object,

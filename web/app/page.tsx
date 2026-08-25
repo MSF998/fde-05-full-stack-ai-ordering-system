@@ -1,69 +1,268 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import Step1Intake from "@/components/ordering/Step1Intake";
+import RecommendationCard from "@/components/ordering/RecommendationCard";
+import Step2Cart from "@/components/ordering/Step2Cart";
+import Step3Bill from "@/components/ordering/Step3Bill";
+import Step4Payment from "@/components/ordering/Step4Payment";
+import Step5Confirm from "@/components/ordering/Step5Confirm";
+import type { CartLineState, MenuResponse, OrderingStep, Recommendation } from "@/components/ordering/types";
+import { computeCartBill, computeLine, type Bill, type ToppingLine } from "@/lib/pizzaflow/pricing";
+import { validateLineQuantity, validateName, validateOrderTotal, validatePhone, validateToppingQuantity } from "@/lib/pizzaflow/validation";
+
+function initialLines(menu: MenuResponse): Record<string, CartLineState> {
+  const lines: Record<string, CartLineState> = {};
+  for (const pizza of menu.pizzas) {
+    lines[pizza.id] = { baseId: menu.bases[0]?.id ?? "", quantity: "0", toppingQty: {} };
+  }
+  return lines;
+}
+
+export default function OrderingPage() {
+  const [menu, setMenu] = useState<MenuResponse | null>(null);
+  const [menuError, setMenuError] = useState<string | null>(null);
+
+  const [step, setStep] = useState<OrderingStep>("intake");
+
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [intakeError, setIntakeError] = useState<string | null>(null);
+
+  const [recommendation, setRecommendation] = useState<Recommendation | null | "loading">(null);
+  const [hasHistory, setHasHistory] = useState(false);
+
+  const [lines, setLines] = useState<Record<string, CartLineState>>({});
+  const [cartError, setCartError] = useState<string | null>(null);
+
+  const [bill, setBill] = useState<Bill | null>(null);
+
+  const [paymentMode, setPaymentMode] = useState("");
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [orderId, setOrderId] = useState<string | null>(null);
+  const [confirmationMessage, setConfirmationMessage] = useState("");
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/menu")
+      .then((r) => r.json())
+      .then((data: MenuResponse & { error?: string }) => {
+        if (data.error) {
+          setMenuError(data.error);
+          return;
+        }
+        setMenu(data);
+        setLines(initialLines(data));
+      })
+      .catch(() => setMenuError("Could not reach SliceMatic. Please check your connection and reload."));
+  }, []);
+
+  function handleIntakeContinue() {
+    const nameResult = validateName(name);
+    if (!nameResult.ok) return setIntakeError(nameResult.message);
+    const phoneResult = validatePhone(phone);
+    if (!phoneResult.ok) return setIntakeError(phoneResult.message);
+
+    setIntakeError(null);
+    setStep("recommend");
+    setRecommendation("loading");
+
+    fetch("/api/recommend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: phoneResult.value }),
+    })
+      .then((r) => r.json())
+      .then((data: { recommendation: Recommendation | null; hasHistory: boolean }) => {
+        setHasHistory(data.hasHistory);
+        setRecommendation((current) => {
+          // Fail-open: a null recommendation is never shown — skip straight
+          // to the cart as if the AI step didn't exist (NFR-12).
+          if (!data.recommendation) {
+            setStep((s) => (s === "recommend" ? "cart" : s));
+            return null;
+          }
+          return current === "loading" || current === null ? data.recommendation : current;
+        });
+      })
+      .catch(() => {
+        setRecommendation(null);
+        setStep((s) => (s === "recommend" ? "cart" : s));
+      });
+  }
+
+  function handleLineChange(pizzaId: string, patch: Partial<CartLineState>) {
+    setLines((prev) => ({ ...prev, [pizzaId]: { ...prev[pizzaId], ...patch } }));
+  }
+  function handleToppingChange(pizzaId: string, toppingId: string, value: string) {
+    setLines((prev) => ({
+      ...prev,
+      [pizzaId]: { ...prev[pizzaId], toppingQty: { ...prev[pizzaId].toppingQty, [toppingId]: value } },
+    }));
+  }
+
+  function handleCartContinue() {
+    if (!menu) return;
+    const settings = menu.settings;
+    const computedLines = [];
+
+    for (const pizza of menu.pizzas) {
+      const line = lines[pizza.id];
+      const qtyResult = validateLineQuantity(line.quantity, settings);
+      if (!qtyResult.ok) return setCartError(`${pizza.name}: ${qtyResult.message}`);
+      if (qtyResult.value === 0) continue;
+
+      const base = menu.bases.find((b) => b.id === line.baseId) ?? menu.bases[0];
+      const toppings: ToppingLine[] = [];
+      for (const topping of menu.toppings) {
+        const raw = line.toppingQty[topping.id];
+        const toppingResult = validateToppingQuantity(raw, settings);
+        if (!toppingResult.ok) return setCartError(`${pizza.name} / ${topping.name}: ${toppingResult.message}`);
+        if (toppingResult.value > 0) toppings.push({ item: topping, qty: toppingResult.value });
+      }
+
+      computedLines.push(computeLine(pizza, base, qtyResult.value, toppings));
+    }
+
+    const totalQty = computedLines.reduce((sum, l) => sum + l.quantity, 0);
+    const totalResult = validateOrderTotal(totalQty, settings);
+    if (!totalResult.ok) return setCartError(totalResult.message);
+
+    setCartError(null);
+    setBill(computeCartBill(computedLines, settings));
+    setStep("bill");
+  }
+
+  async function handlePaymentConfirm() {
+    if (!menu) return;
+    setSubmitting(true);
+    setPaymentError(null);
+
+    const payload = {
+      name,
+      phone,
+      paymentMode,
+      lines: menu.pizzas.map((pizza) => {
+        const line = lines[pizza.id];
+        return {
+          pizzaId: pizza.id,
+          baseId: line.baseId,
+          quantity: line.quantity,
+          toppings: menu.toppings.map((t) => ({ id: t.id, qty: line.toppingQty[t.id] ?? "0" })),
+        };
+      }),
+    };
+
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setPaymentError(data.error ?? "Something went wrong. Please try again.");
+        setSubmitting(false);
+        return;
+      }
+
+      setOrderId(data.orderId ?? null);
+      setConfirmationMessage(data.confirmationMessage ?? "");
+      setSaveError(data.orderId ? null : (data.error ?? null));
+      setStep("confirm");
+    } catch {
+      setPaymentError("Could not reach SliceMatic. Please check your connection and try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function handleRestart() {
+    if (!menu) return;
+    setStep("intake");
+    setName("");
+    setPhone("");
+    setIntakeError(null);
+    setRecommendation(null);
+    setHasHistory(false);
+    setLines(initialLines(menu));
+    setCartError(null);
+    setBill(null);
+    setPaymentMode("");
+    setPaymentError(null);
+    setOrderId(null);
+    setConfirmationMessage("");
+    setSaveError(null);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-6 bg-brand-bg px-6 py-10">
+      <div>
+        <h1 className="text-2xl font-bold text-navy">🍕 SliceMatic Ordering System</h1>
+        <p className="text-sm text-gray-500">New Ashok Nagar, Delhi</p>
+      </div>
+
+      {menuError && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-brand-error">{menuError}</div>
+      )}
+
+      {!menu && !menuError && <p className="text-sm text-gray-500">Loading menu…</p>}
+
+      {menu && (
+        <>
+          {step === "intake" && (
+            <Step1Intake
+              name={name}
+              phone={phone}
+              error={intakeError}
+              onNameChange={setName}
+              onPhoneChange={setPhone}
+              onContinue={handleIntakeContinue}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+          )}
+
+          {step === "recommend" && (
+            <RecommendationCard recommendation={recommendation} hasHistory={hasHistory} onContinue={() => setStep("cart")} />
+          )}
+
+          {step === "cart" && (
+            <Step2Cart
+              pizzas={menu.pizzas}
+              bases={menu.bases}
+              toppings={menu.toppings}
+              settings={menu.settings}
+              lines={lines}
+              error={cartError}
+              onLineChange={handleLineChange}
+              onToppingChange={handleToppingChange}
+              onBack={() => setStep("intake")}
+              onContinue={handleCartContinue}
+            />
+          )}
+
+          {step === "bill" && bill && (
+            <Step3Bill bill={bill} settings={menu.settings} onBack={() => setStep("cart")} onContinue={() => setStep("payment")} />
+          )}
+
+          {step === "payment" && (
+            <Step4Payment
+              value={paymentMode}
+              error={paymentError}
+              submitting={submitting}
+              onChange={setPaymentMode}
+              onBack={() => setStep("bill")}
+              onConfirm={handlePaymentConfirm}
+            />
+          )}
+
+          {step === "confirm" && (
+            <Step5Confirm confirmationMessage={confirmationMessage} orderId={orderId} saveError={saveError} onRestart={handleRestart} />
+          )}
+        </>
+      )}
+    </main>
   );
 }

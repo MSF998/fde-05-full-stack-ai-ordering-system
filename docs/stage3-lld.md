@@ -151,7 +151,10 @@ Rounding rule carried over unchanged from Stage 2: every monetary value rounded 
 // Request
 { phone: string }
 // Response — always 200, never throws to the client
-{ recommendation: { pizza: string; topping: string; reason: string } | null }
+{
+  recommendation: { pizza: string; topping: string; reason: string } | null;
+  hasHistory: boolean; // lets the UI badge "returning" vs "first-time" customer without re-deriving it
+}
 ```
 
 ### `GET /api/admin/orders?from=&to=&paymentMode=`
