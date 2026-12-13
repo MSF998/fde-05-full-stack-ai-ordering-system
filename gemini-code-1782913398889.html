@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PizzaFlow — Stage 3 Production PRD</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.6;
+    color: #1a1a2e;
+    background: #fff;
+  }
+
+  /* ── Cover Page ── */
+  .cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    text-align: center;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+    color: white;
+    padding: 60px;
+    page-break-after: always;
+  }
+  .cover .badge {
+    background: #e94560;
+    color: white;
+    font-size: 8pt;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+  }
+  .cover h1 {
+    font-size: 38pt;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: -1px;
+  }
+  .cover h1 span { color: #e94560; }
+  .cover .sub {
+    font-size: 16pt;
+    font-weight: 300;
+    opacity: 0.85;
+    margin-bottom: 50px;
+  }
+  .cover .divider {
+    width: 60px;
+    height: 3px;
+    background: #e94560;
+    margin: 0 auto 40px;
+  }
+  .cover .meta {
+    font-size: 10pt;
+    opacity: 0.7;
+    line-height: 2;
+  }
+
+  /* ── Page Layout ── */
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 50px 60px;
+  }
+
+  /* ── Part Headers ── */
+  .part-header {
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    color: white;
+    padding: 30px 40px;
+    margin: 0 -60px 40px;
+    page-break-before: always;
+  }
+  .part-header .part-label {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #e94560;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .part-header h2 {
+    font-size: 22pt;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .part-header p {
+    font-size: 10pt;
+    opacity: 0.7;
+  }
+
+  /* ── Section Headings ── */
+  h2.section {
+    font-size: 15pt;
+    font-weight: 700;
+    color: #0f3460;
+    border-left: 4px solid #e94560;
+    padding-left: 14px;
+    margin: 36px 0 14px;
+    page-break-after: avoid;
+  }
+  h3.subsection {
+    font-size: 11pt;
+    font-weight: 600;
+    color: #1a1a2e;
+    margin: 22px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e8e8f0;
+    page-break-after: avoid;
+  }
+
+  /* ── Paragraphs & Lists ── */
+  p { margin-bottom: 10px; }
+  ul, ol { padding-left: 22px; margin-bottom: 10px; }
+  li { margin-bottom: 4px; }
+
+  /* ── Highlight Boxes ── */
+  .highlight-box {
+    background: #f0f4ff;
+    border-left: 4px solid #0f3460;
+    padding: 14px 18px;
+    border-radius: 0 6px 6px 0;
+    margin: 16px 0;
+    font-size: 9.5pt;
+  }
+  .highlight-box.red {
+    background: #fff0f3;
+    border-left-color: #e94560;
+  }
+  .highlight-box.green {
+    background: #f0fff4;
+    border-left-color: #27ae60;
+  }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 20px;
+    font-size: 9pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #1a1a2e;
+    color: white;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 8.5pt;
+    letter-spacing: 0.3px;
+  }
+  td {
+    padding: 7px 12px;
+    border-bottom: 1px solid #e8e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8f9ff; }
+
+  /* ── FR Cards & Modules ── */
+  .fr-card {
+    border: 1px solid #e0e4f0;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 10px 0;
+    page-break-inside: avoid;
+  }
+  .fr-card .fr-title {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #0f3460;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fr-card .fr-tag {
+    background: #e94560;
+    color: white;
+    font-size: 7.5pt;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .module-card {
+    border: 1px solid #e0e4f0;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 10px 0;
+    page-break-inside: avoid;
+    border-left: 4px solid #0f3460;
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="badge">FDE Academy · Cohort 1 · Stage 3</div>
+  <h1>Pizza<span>Flow</span></h1>
+  <div class="sub">Production Deployment & Demand Forecasting</div>
+  <div class="divider"></div>
+
+  <div class="meta">
+    Technical Architecture & Product Requirements Document<br>
+    Stack: React + FastAPI + Supabase + Scikit-Learn<br>
+    Live Demo: July 2, 2026
+  </div>
+</div>
+
+<div class="page">
+<div class="part-header">
+  <div class="part-label">Stage 3</div>
+  <h2>Production Architecture Spec</h2>
+  <p>Replacing the flat-file MVP with a robust client-server architecture to protect unit economics and enable predictive analytics.</p>
+</div>
+
+<h2 class="section">Problem Statement: The MVP Liability</h2>
+<p>The Stage 2 Gradio MVP proved the basic business logic[cite: 1], but deploying a flat-file database (`orders_log.txt`) to a live QSR kitchen is operational suicide. A Friday night rush will inevitably cause concurrent write locks, dropping orders and immediately impacting the outlet's bottom line. The lack of relational constraints means pricing data isn't historically locked, and without a decoupled frontend, we cannot scale intake. We must build a system that fiercely protects the Rs. 644 contribution margin per order[cite: 2] by enforcing ACID compliance and mathematically predicting kitchen load to optimize labor schedules.</p>
+
+<div class="highlight-box red">
+  <strong>The Brutal Reality:</strong> If the text file corrupts during peak hours, we lose the 30-minute SLA, incur immediate refund liabilities, and destroy customer trust. Code aesthetics don't matter; transactional integrity does.
+</div>
+
+<h2 class="section">Solution: Decoupled Full-Stack + ML</h2>
+<p>We are tearing down the monolithic Gradio script. The system will be split into a strict FastAPI backend serving as the central authority, a responsive React frontend deployed on Vercel[cite: 1], and a relational Supabase PostgreSQL database[cite: 1]. To maximize ROI, we will integrate a Scikit-Learn Random Forest model (Option C)[cite: 1] to predict hourly demand using historical data, enabling proactive rider scheduling.</p>
+
+<div class="highlight-box green">
+  <strong>Core Value:</strong> Zero data loss (ACID transactions) · Server-side validation of all financials · Real-time ML demand forecasting to cut idle labor costs[cite: 1] · Secure Supabase Auth for operators[cite: 1].
+</div>
+
+<h2 class="section">Functional Requirements</h2>
+
+<div class="fr-card">
+  <div class="fr-title"><span class="fr-tag">FR-01</span> React Frontend (Vercel)</div>
+  <ul>
+    <li>Build a clean, responsive UI supporting the full ordering flow[cite: 1].</li>
+    <li>Must act as a "dumb terminal" — it manages state and presentation but relies exclusively on the FastAPI backend for price calculation and validation.</li>
+    <li>Gracefully handle and display HTTP 422 errors from the backend.</li>
+    <li>Public URL must be live for the final demo[cite: 1].</li>
+  </ul>
+</div>
+
+<div class="fr-card">
+  <div class="fr-title"><span class="fr-tag">FR-02</span> FastAPI Backend Engine</div>
+  <ul>
+    <li>Strict Pydantic payload validation matching Stage 2 logic (10-digit phone, 1-10 quantity limits)[cite: 1].</li>
+    <li><strong>Zero-Trust Pricing:</strong> The backend calculates the 10% discount on 5+ pizzas and 18% GST post-discount[cite: 1]. Frontend totals are purely cosmetic; the DB writes only backend-calculated values.</li>
+  </ul>
+</div>
+
+<div class="fr-card">
+  <div class="fr-title"><span class="fr-tag">FR-03</span> Supabase PostgreSQL Integration</div>
+  <ul>
+    <li>Create minimum 3 relational tables: <code>menu_items</code>, <code>orders</code>, and <code>order_line_items</code>[cite: 1].</li>
+    <li>Menu items are loaded dynamically via REST API from the DB, completely replacing the text files[cite: 1].</li>
+    <li>Write operations must utilize Postgres transactions to ensure an order and its line items commit together or fail together.</li>
+  </ul>
+</div>
+
+<div class="fr-card">
+  <div class="fr-title"><span class="fr-tag">FR-04</span> Admin Dashboard & Auth</div>
+  <ul>
+    <li>Protected by Supabase Auth[cite: 1].</li>
+    <li>Dashboard must display order history with date/payment filters[cite: 1].</li>
+    <li>Key metrics required: Total revenue, top-selling pizza, busiest hour[cite: 1].</li>
+    <li>Allow operators to export the <code>orders</code> table to CSV[cite: 1].</li>
+  </ul>
+</div>
+
+<div class="fr-card">
+  <div class="fr-title"><span class="fr-tag">FR-05</span> AI Feature: Demand Forecasting (Option C)</div>
+  <ul>
+    <li>Extract historical order volumes from Supabase[cite: 1].</li>
+    <li>Train a Scikit-Learn <code>RandomForestRegressor</code> (features: hour of day, day of week) in a background FastAPI task[cite: 1].</li>
+    <li>Output the top 3 predicted peak hours for the next 7 days, rendered visually on the Admin Dashboard[cite: 1].</li>
+  </ul>
+</div>
+
+<h2 class="section">Implementation Decisions</h2>
+
+<div class="module-card">
+  <strong>1. Schema Design (Supabase)</strong><br>
+  The <code>order_line_items</code> table must denormalize the <code>price_at_purchase</code>. If a pizza's base price changes in the <code>menu_items</code> table next month, historical revenue calculations must not be retroactively corrupted.
+</div>
+
+<div class="module-card">
+  <strong>2. FastAPI / Pydantic Layer</strong><br>
+  No business logic touches the database driver without passing through a strict Pydantic schema. If an inbound payload requests 11 pizzas, it throws a 422 Unprocessable Entity before a DB connection is even opened.
+</div>
+
+<div class="module-card">
+  <strong>3. ML Model Selection</strong><br>
+  We opted for <code>RandomForestRegressor</code> over Linear Regression[cite: 1] because QSR demand is non-linear (spikes at 1 PM and 8 PM). Linear models fail to capture this specific periodicity without heavy feature engineering.
+</div>
+
+<h3 class="subsection">Stage 3 API Contracts</h3>
+<table>
+  <tr><th>Endpoint</th><th>Method</th><th>Description</th></tr>
+  <tr><td><code>/api/v1/menu</code></td><td>GET</td><td>Fetch active menu items from Supabase.</td></tr>
+  <tr><td><code>/api/v1/orders</code></td><td>POST</td><td>Submit order, execute business logic (GST/Discount), write transaction.</td></tr>
+  <tr><td><code>/api/v1/admin/orders</code></td><td>GET</td><td>Fetch filtered orders + KPIs (Requires Auth).</td></tr>
+  <tr><td><code>/api/v1/admin/forecast</code></td><td>GET</td><td>Execute ML pipeline, return top 3 peak hours[cite: 1].</td></tr>
+</table>
+
+<h2 class="section">Drawbacks Analysis & Operational Reality</h2>
+<table>
+  <tr><th>Limitation</th><th>Business Impact</th><th>Mitigation Strategy</th></tr>
+  <tr><td>ML Cold Start Problem</td><td>The model will output statistical noise until we have at least 1 month of historical data to capture weekend variance.</td><td>Hardcode a fallback baseline in the UI if total DB orders < 500.</td></tr>
+  <tr><td>Inventory Blind Spots</td><td>The spec does not track real-time ingredient levels. We can sell out of Thick Crust but continue accepting orders.</td><td>Admin dashboard needs a manual "toggle inactive" boolean on the <code>menu_items</code> table.</td></tr>
+</table>
+
+</div>
+</body>
+</html>

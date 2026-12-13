@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PizzaFlow — Stage 3 Production PRD</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.6;
+    color: #1a1a2e;
+    background: #fff;
+  }
+
+  /* ── Cover Page ── */
+  .cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    text-align: center;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+    color: white;
+    padding: 60px;
+    page-break-after: always;
+  }
+  .cover .badge {
+    background: #e94560;
+    color: white;
+    font-size: 8pt;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+  }
+  .cover h1 {
+    font-size: 38pt;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: -1px;
+  }
+  .cover h1 span { color: #e94560; }
+  .cover .sub {
+    font-size: 16pt;
+    font-weight: 300;
+    opacity: 0.85;
+    margin-bottom: 50px;
+  }
+  .cover .divider {
+    width: 60px;
+    height: 3px;
+    background: #e94560;
+    margin: 0 auto 40px;
+  }
+  .cover .meta {
+    font-size: 10pt;
+    opacity: 0.7;
+    line-height: 2;
+  }
+  .cover .stats {
+    display: flex;
+    gap: 50px;
+    margin: 50px 0;
+    justify-content: center;
+  }
+  .cover .stat { text-align: center; }
+  .cover .stat .num {
+    font-size: 28pt;
+    font-weight: 700;
+    color: #e94560;
+  }
+  .cover .stat .label {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.7;
+    margin-top: 4px;
+  }
+
+  /* ── Page Layout ── */
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 50px 60px;
+  }
+
+  /* ── Part Headers ── */
+  .part-header {
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    color: white;
+    padding: 30px 40px;
+    margin: 0 -60px 40px;
+    page-break-before: always;
+  }
+  .part-header .part-label {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #e94560;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .part-header h2 {
+    font-size: 22pt;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .part-header p {
+    font-size: 10pt;
+    opacity: 0.7;
+  }
+
+  /* ── Section Headings ── */
+  h2.section {
+    font-size: 15pt;
+    font-weight: 700;
+    color: #0f3460;
+    border-left: 4px solid #e94560;
+    padding-left: 14px;
+    margin: 36px 0 14px;
+    page-break-after: avoid;
+  }
+  h3.subsection {
+    font-size: 11pt;
+    font-weight: 600;
+    color: #1a1a2e;
+    margin: 22px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e8e8f0;
+    page-break-after: avoid;
+  }
+
+  /* ── Paragraphs & Lists ── */
+  p { margin-bottom: 10px; }
+  ul, ol { padding-left: 22px; margin-bottom: 10px; }
+  li { margin-bottom: 4px; }
+
+  /* ── Highlight Boxes ── */
+  .highlight-box {
+    background: #f0f4ff;
+    border-left: 4px solid #0f3460;
+    padding: 14px 18px;
+    border-radius: 0 6px 6px 0;
+    margin: 16px 0;
+    font-size: 9.5pt;
+  }
+  .highlight-box.red {
+    background: #fff0f3;
+    border-left-color: #e94560;
+  }
+  .highlight-box.green {
+    background: #f0fff4;
+    border-left-color: #27ae60;
+  }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 20px;
+    font-size: 9pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #1a1a2e;
+    color: white;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 8.5pt;
+    letter-spacing: 0.3px;
+  }
+  td {
+    padding: 7px 12px;
+    border-bottom: 1px solid #e8e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8f9ff; }
+
+  /* ── User Stories ── */
+  .story-group {
+    background: #fafbff;
+    border: 1px solid #e8e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  .story-group h4 {
+    font-size: 9pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #0f3460;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e0e4f0;
+  }
+  .story {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-size: 9pt;
+    line-height: 1.5;
+  }
+  .story-num {
+    min-width: 22px;
+    font-weight: 700;
+    color: #e94560;
+  }
+
+  /* ── Module Cards ── */
+  .module-card {
+    border: 1px solid #e0e4f0;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 10px 0;
+    page-break-inside: avoid;
+    border-left: 4px solid #0f3460;
+  }
+  .module-card strong { color: #0f3460; }
+
+  /* ── Footer ── */
+  .page-footer {
+    text-align: center;
+    font-size: 8pt;
+    color: #888;
+    padding: 20px 0 10px;
+    border-top: 1px solid #e8e8f0;
+    margin-top: 40px;
+  }
+
+  /* ── Print Styles ── */
+  @media print {
+    body { font-size: 9pt; }
+    .cover { min-height: 100vh; }
+    .part-header { page-break-before: always; }
+    @page { margin: 15mm 18mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="badge">FDE Academy · Cohort 1 · Stage 3</div>
+  <h1>Pizza<span>Flow</span></h1>
+  <div class="sub">Production System Migration & Demand Forecasting</div>
+  <div class="divider"></div>
+
+  <div class="meta">
+    Product Requirements Document — API-First Architecture<br>
+    Stack: React + FastAPI + Supabase + Scikit-Learn<br>
+    Triage Label: ready-for-agent
+  </div>
+</div>
+
+<div class="page">
+<div class="part-header">
+  <div class="part-label">Stage 3</div>
+  <h2>Production Architecture Spec</h2>
+  <p>Replacing the flat-file MVP with a robust client-server architecture to protect unit economics and enable predictive analytics.</p>
+</div>
+
+<h2 class="section">Problem Statement</h2>
+<p>The current Stage 2 ordering system relies on a monolithic script appending to a flat text file (<code>orders_log.txt</code>). From a business perspective, this is operational suicide. The system lacks concurrency protection, meaning simultaneous customer orders will overwrite or lock the file. There is no relational integrity, meaning price changes retroactively corrupt historical revenue reporting. Finally, the outlet suffers from unpredictable kitchen load, leading to either idle labor costs or blown delivery SLAs.</p>
+
+<div class="highlight-box red">
+  <strong>The Brutal Reality:</strong> A single Friday night concurrency spike will cause write-locks, dropping orders, destroying the 30-minute delivery SLA, and leaking the Rs. 644 contribution margin per order.
+</div>
+
+<h2 class="section">Solution</h2>
+<p>A decoupled, transactional client-server architecture. The frontend is a React application serving as a dumb presentation layer. The backend is a FastAPI service acting as a strict, zero-trust gatekeeper using Pydantic models. Data is persisted in a Supabase PostgreSQL database to guarantee ACID compliance. To solve the unpredictable load, a Scikit-Learn machine learning pipeline (Random Forest) is integrated to forecast hourly demand based on historical order volumes, allowing for proactive rider and kitchen scheduling.</p>
+
+<div class="highlight-box green">
+  <strong>Core Value:</strong> Zero data loss (ACID transactions) · Server-side validation of all financials · Real-time ML demand forecasting to cut idle labor costs.
+</div>
+
+<h2 class="section">User Stories</h2>
+
+<div class="story-group">
+  <h4>Customer Experience</h4>
+  <div class="story"><span class="story-num">1.</span><span>As a customer, I want to see a dynamically loaded menu with current prices, so that I am never quoted an incorrect or outdated total.</span></div>
+  <div class="story"><span class="story-num">2.</span><span>As a customer, I want to input my name and receive an immediate validation error if it contains numbers or special characters, so that I don't submit a malformed order.</span></div>
+  <div class="story"><span class="story-num">3.</span><span>As a customer, I want to input my 10-digit phone number and be blocked if it doesn't match standard Indian prefixes (6-9), so that the delivery rider has a valid contact.</span></div>
+  <div class="story"><span class="story-num">4.</span><span>As a customer, I want to be strictly limited to ordering between 1 and 10 pizzas per session, so that I do not accidentally breach the kitchen's maximum throughput capacity.</span></div>
+  <div class="story"><span class="story-num">5.</span><span>As a customer, I want a 10% discount automatically applied to my subtotal if I order 5 or more pizzas, so that I receive bulk pricing without manual intervention.</span></div>
+  <div class="story"><span class="story-num">6.</span><span>As a customer, I want to see 18% GST clearly calculated on the post-discount total, so that my final bill is legally compliant and transparent.</span></div>
+  <div class="story"><span class="story-num">7.</span><span>As a customer, I want to select between Cash, Card, or UPI for payment, so that I can prepare the correct transaction method for the rider.</span></div>
+</div>
+
+<div class="story-group">
+  <h4>Security & Validation</h4>
+  <div class="story"><span class="story-num">8.</span><span>As a malicious user, I want the API to reject any attempt to submit an order with negative quantities, so that the outlet's revenue calculation is protected.</span></div>
+  <div class="story"><span class="story-num">9.</span><span>As a malicious user, I want the API to reject any attempt to spoof the <code>total_payable</code> from the frontend, so that I cannot steal food by altering the payload.</span></div>
+</div>
+
+<div class="story-group">
+  <h4>Owner / Administrator</h4>
+  <div class="story"><span class="story-num">10.</span><span>As an outlet owner, I want every order saved to a relational database using a strict transaction, so that a network failure halfway through an order doesn't leave orphaned data.</span></div>
+  <div class="story"><span class="story-num">11.</span><span>As an outlet owner, I want the prices of items stored in the order history to be locked at the time of purchase, so that updating tomorrow's menu prices doesn't alter yesterday's revenue reports.</span></div>
+  <div class="story"><span class="story-num">12.</span><span>As an outlet administrator, I want to log in to a secure dashboard using my credentials, so that unauthorized users cannot access the outlet's financial data.</span></div>
+  <div class="story"><span class="story-num">13.</span><span>As an outlet administrator, I want to view a table of all historical orders filterable by date and payment mode, so that I can reconcile my daily cash and UPI registers.</span></div>
+  <div class="story"><span class="story-num">14.</span><span>As an outlet administrator, I want to see aggregated daily metrics including total revenue and the top-selling pizza, so that I can adjust inventory procurement.</span></div>
+  <div class="story"><span class="story-num">15.</span><span>As an outlet administrator, I want to export the filtered order list as a CSV file, so that I can hand the raw data to my accountant.</span></div>
+  <div class="story"><span class="story-num">16.</span><span>As an outlet administrator, I want to view a chart showing the top 3 predicted peak hours for the next 7 days, so that I can schedule a third delivery rider exactly when they are mathematically required.</span></div>
+</div>
+
+<h2 class="section">Implementation Decisions</h2>
+
+<div class="module-card">
+  <strong>1. The Testing Seam</strong><br>
+  The primary testing seam is the FastAPI routing layer (<code>/api/v1/...</code>). We will not write unit tests for internal helper functions. We will treat the API as a black box, pass it payloads, and assert the database state and HTTP response codes.
+</div>
+
+<div class="module-card">
+  <strong>2. Backend Framework</strong><br>
+  FastAPI with Pydantic. Pydantic guarantees that malformed JSON payloads (e.g., passing a string for a quantity) are rejected with a 422 Unprocessable Entity before the database driver is even invoked.
+</div>
+
+<div class="module-card">
+  <strong>3. Zero-Trust Pricing Architecture</strong><br>
+  The React frontend handles no financial math. The frontend submits an array of <code>menu_item_id</code>s and a quantity. The FastAPI backend queries Supabase for the current prices, calculates the subtotal, evaluates the 5+ quantity discount, applies the 18% GST, and dictates the final price.
+</div>
+
+<div class="module-card">
+  <strong>4. Database Schema (Supabase Postgres)</strong><br>
+  <ul>
+    <li><code>menu_items</code>: Includes an <code>is_active</code> boolean. We soft-delete items so historical foreign keys don't break.</li>
+    <li><code>orders</code>: Stores the final calculated financials and customer metadata.</li>
+    <li><code>order_line_items</code>: Denormalizes the <code>price_at_purchase</code>. This is a deliberate architectural decision to ensure historical financial immutability.</li>
+  </ul>
+</div>
+
+<div class="module-card">
+  <strong>5. AI Forecasting Pipeline</strong><br>
+  Integrated via a Scikit-Learn <code>RandomForestRegressor</code>. Selected over Linear Regression because restaurant demand involves non-linear spikes (lunch/dinner rushes) rather than linear trends. Features will be engineered from the <code>created_at</code> timestamp: <code>hour_of_day</code> and <code>day_of_week</code>.
+</div>
+
+<h2 class="section">Testing Decisions</h2>
+<p>Tests must exercise external behavior only. We do not care how the internal pricing engine loops through items; we care that an order of 5 pizzas returns a 201 Created with exactly a 10% discount and 18% GST applied.</p>
+
+<table>
+  <tr><th>Testing Parameter</th><th>Execution Strategy</th></tr>
+  <tr><td>Boundary</td><td>Tests will hit the FastAPI endpoints connected to a dedicated Supabase testing schema.</td></tr>
+  <tr><td>Valid Insertion</td><td>Verify the DB transaction commits both the <code>orders</code> row and <code>order_line_items</code> rows.</td></tr>
+  <tr><td>Quantity Limits</td><td>Test payloads with 0 and 11 pizzas (must fail).</td></tr>
+  <tr><td>Discount Logic</td><td>Test payloads with 4 pizzas vs. 5 pizzas to ensure the boolean trigger flips.</td></tr>
+  <tr><td>Spoof Rejection</td><td>Send a valid payload but inject a manual <code>total_payable</code> value to ensure the backend overrides it.</td></tr>
+</table>
+
+<h2 class="section">Out of Scope</h2>
+<ul>
+  <li><strong>Real Payment Processing:</strong> The system records the user's intent (Cash/Card/UPI) for the rider, but no actual payment gateway (e.g., Razorpay, Stripe) is integrated.</li>
+  <li><strong>Inventory Management:</strong> The schema does not track raw ingredient depletion. If the kitchen runs out of a specific topping, it must be manually toggled via the <code>is_active</code> flag in the database; the system will not auto-disable it based on order volume.</li>
+  <li><strong>Multi-Tenancy:</strong> This architecture is hardcoded for a single outlet (SliceMatic New Ashok Nagar). Franchising or multiple locations are completely out of scope.</li>
+</ul>
+
+<h2 class="section">Further Notes</h2>
+<div class="highlight-box">
+  <strong>The ML Cold Start Problem:</strong> The Random Forest model requires historical data to understand variance (e.g., Tuesday at 4 PM vs. Sunday at 8 PM). For the first ~500 orders, the dashboard forecast will output statistical noise. A fallback baseline will need to be hardcoded into the React UI until the database has sufficient row density to train the model effectively.
+</div>
+
+<div class="page-footer">
+  PizzaFlow — Stage 3 PRD &nbsp;·&nbsp; Generated for Issue Tracker &nbsp;·&nbsp; FDE Academy
+</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PizzaFlow — Stage 3 Production PRD (Hardened)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.6;
+    color: #1a1a2e;
+    background: #fff;
+  }
+
+  /* ── Cover Page ── */
+  .cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    text-align: center;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+    color: white;
+    padding: 60px;
+    page-break-after: always;
+  }
+  .cover .badge {
+    background: #e94560;
+    color: white;
+    font-size: 8pt;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+  }
+  .cover h1 {
+    font-size: 38pt;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: -1px;
+  }
+  .cover h1 span { color: #e94560; }
+  .cover .sub {
+    font-size: 16pt;
+    font-weight: 300;
+    opacity: 0.85;
+    margin-bottom: 50px;
+  }
+  .cover .divider {
+    width: 60px;
+    height: 3px;
+    background: #e94560;
+    margin: 0 auto 40px;
+  }
+  .cover .meta {
+    font-size: 10pt;
+    opacity: 0.7;
+    line-height: 2;
+  }
+
+  /* ── Page Layout ── */
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 50px 60px;
+  }
+
+  /* ── Part Headers ── */
+  .part-header {
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    color: white;
+    padding: 30px 40px;
+    margin: 0 -60px 40px;
+    page-break-before: always;
+  }
+  .part-header .part-label {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #e94560;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .part-header h2 {
+    font-size: 22pt;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .part-header p {
+    font-size: 10pt;
+    opacity: 0.7;
+  }
+
+  /* ── Section Headings ── */
+  h2.section {
+    font-size: 15pt;
+    font-weight: 700;
+    color: #0f3460;
+    border-left: 4px solid #e94560;
+    padding-left: 14px;
+    margin: 36px 0 14px;
+    page-break-after: avoid;
+  }
+  h3.subsection {
+    font-size: 11pt;
+    font-weight: 600;
+    color: #1a1a2e;
+    margin: 22px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e8e8f0;
+    page-break-after: avoid;
+  }
+
+  /* ── Paragraphs & Lists ── */
+  p { margin-bottom: 10px; }
+  ul, ol { padding-left: 22px; margin-bottom: 10px; }
+  li { margin-bottom: 4px; }
+
+  /* ── Highlight Boxes ── */
+  .highlight-box {
+    background: #f0f4ff;
+    border-left: 4px solid #0f3460;
+    padding: 14px 18px;
+    border-radius: 0 6px 6px 0;
+    margin: 16px 0;
+    font-size: 9.5pt;
+  }
+  .highlight-box.red {
+    background: #fff0f3;
+    border-left-color: #e94560;
+  }
+  .highlight-box.green {
+    background: #f0fff4;
+    border-left-color: #27ae60;
+  }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 20px;
+    font-size: 9pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #1a1a2e;
+    color: white;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 8.5pt;
+    letter-spacing: 0.3px;
+  }
+  td {
+    padding: 7px 12px;
+    border-bottom: 1px solid #e8e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8f9ff; }
+
+  /* ── User Stories ── */
+  .story-group {
+    background: #fafbff;
+    border: 1px solid #e8e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  .story-group h4 {
+    font-size: 9pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #0f3460;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e0e4f0;
+  }
+  .story {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-size: 9pt;
+    line-height: 1.5;
+  }
+  .story-num {
+    min-width: 22px;
+    font-weight: 700;
+    color: #e94560;
+  }
+
+  /* ── Module Cards ── */
+  .module-card {
+    border: 1px solid #e0e4f0;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 10px 0;
+    page-break-inside: avoid;
+    border-left: 4px solid #0f3460;
+  }
+  .module-card strong { color: #0f3460; }
+
+  /* ── Footer ── */
+  .page-footer {
+    text-align: center;
+    font-size: 8pt;
+    color: #888;
+    padding: 20px 0 10px;
+    border-top: 1px solid #e8e8f0;
+    margin-top: 40px;
+  }
+
+  /* ── Print Styles ── */
+  @media print {
+    body { font-size: 9pt; }
+    .cover { min-height: 100vh; }
+    .part-header { page-break-before: always; }
+    @page { margin: 15mm 18mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="badge">FDE Academy · Cohort 1 · Stage 3</div>
+  <h1>Pizza<span>Flow</span></h1>
+  <div class="sub">Production System Migration & Hardened Architecture</div>
+  <div class="divider"></div>
+
+  <div class="meta">
+    Product Requirements Document — API-First Architecture<br>
+    Stack: React + FastAPI + Celery + Supabase + Scikit-Learn<br>
+    Triage Label: ready-for-agent
+  </div>
+</div>
+
+<div class="page">
+<div class="part-header">
+  <div class="part-label">Stage 3</div>
+  <h2>Production Architecture Spec</h2>
+  <p>Replacing the fragile flat-file MVP with a robust, idempotent client-server architecture to protect unit economics and enable predictive operations.</p>
+</div>
+
+<h2 class="section">Problem Statement</h2>
+<p>The current Stage 2 ordering system relies on a monolithic script appending to a flat text file (<code>orders_log.txt</code>). In a production QSR environment, this architecture is a liability. Simultaneous customer orders will overwrite or lock the file, leading to dropped transactions. Flaky mobile networks will cause duplicate order submissions. The lack of atomic inventory management means we accept orders for items we cannot fulfill. Finally, unpredictable kitchen load results in blown delivery SLAs during peak hours and wasted labor costs during dead zones.</p>
+
+<div class="highlight-box red">
+  <strong>The Brutal Reality:</strong> Without transactional integrity, idempotency keys, and atomic inventory locks, this system will bleed revenue during its first Friday night rush.
+</div>
+
+<h2 class="section">Solution</h2>
+<p>A decoupled, idempotent, and transactional architecture. The frontend (React) serves strictly as a presentation layer. The backend (FastAPI) acts as a zero-trust gatekeeper, offloading heavy ML and webhook tasks to a Celery/Redis worker queue. Data is persisted in a Supabase PostgreSQL database utilizing strict ACID transactions and atomic inventory decrements. To maximize ROI, we integrate a WhatsApp ordering layer via OpenRouter LLM parsing, and deploy a Scikit-Learn Random Forest model to drive dynamic surge pricing and predict kitchen load.</p>
+
+<div class="highlight-box green">
+  <strong>Core Value:</strong> Zero data loss (ACID) · Silent rejection of duplicate charges (Idempotency) · Automated stock protection (Atomic Locks) · Maximized TAM (WhatsApp integration) · Protected margins (Surge Pricing).
+</div>
+
+<h2 class="section">User Stories</h2>
+
+<div class="story-group">
+  <h4>Customer Experience & Omnichannel</h4>
+  <div class="story"><span class="story-num">1.</span><span>As a customer on a flaky mobile network, I want my checkout submission to be idempotent, so that I am not charged twice or sent double the food if I repeatedly tap the submit button.</span></div>
+  <div class="story"><span class="story-num">2.</span><span>As a customer who prefers chat, I want to order by sending a natural language message to a WhatsApp number, so that the process is entirely frictionless without needing a web app.</span></div>
+  <div class="story"><span class="story-num">3.</span><span>As a customer, I want to see a dynamically loaded menu with current prices, so that I am never quoted an incorrect or outdated total.</span></div>
+  <div class="story"><span class="story-num">4.</span><span>As a customer, I want a 10% discount automatically applied to my subtotal if I order 5 or more pizzas (during standard hours), so that I receive bulk pricing.</span></div>
+  <div class="story"><span class="story-num">5.</span><span>As a customer, I want to see 18% GST clearly calculated on the post-discount total, so that my final bill is legally compliant and transparent.</span></div>
+</div>
+
+<div class="story-group">
+  <h4>Operational Integrity & Validation</h4>
+  <div class="story"><span class="story-num">6.</span><span>As a kitchen manager, I want the system to automatically deduct stock and reject orders at checkout when an item runs out, so that I never have to manually decline an accepted order and issue refunds.</span></div>
+  <div class="story"><span class="story-num">7.</span><span>As an outlet owner, I want bulk discounts to automatically disable when predicted demand exceeds 90% capacity (Surge Pricing), so that my kitchen isn't overwhelmed and I maximize margins during peak hours.</span></div>
+  <div class="story"><span class="story-num">8.</span><span>As a malicious user, I want the API to reject any attempt to submit an order with negative quantities, so that the outlet's revenue calculation is protected.</span></div>
+  <div class="story"><span class="story-num">9.</span><span>As a malicious user, I want the API to reject any attempt to spoof the <code>total_payable</code> from the frontend, so that I cannot steal food by altering the payload.</span></div>
+</div>
+
+<div class="story-group">
+  <h4>Admin, Analytics & Observability</h4>
+  <div class="story"><span class="story-num">10.</span><span>As an outlet owner, I want the prices of items stored in the order history to be locked at the time of purchase, so that updating tomorrow's menu prices doesn't alter yesterday's revenue reports.</span></div>
+  <div class="story"><span class="story-num">11.</span><span>As an outlet administrator, I want to view a table of all historical orders filterable by date and payment mode, so that I can reconcile my daily cash and UPI registers.</span></div>
+  <div class="story"><span class="story-num">12.</span><span>As an outlet administrator, I want to export the filtered order list as a CSV file, so that I can hand the raw data to my accountant.</span></div>
+  <div class="story"><span class="story-num">13.</span><span>As an FDE/operator, I want OpenTelemetry tracing implemented across all API routes, so that I can instantly identify bottleneck queries or failed transactions without digging through raw application logs.</span></div>
+</div>
+
+<h2 class="section">Implementation Decisions</h2>
+
+<div class="module-card">
+  <strong>1. Idempotency Implementation</strong><br>
+  The React frontend generates a UUID (Idempotency Key) upon entering the checkout flow. The FastAPI backend checks the <code>orders</code> table for this key. If it exists, it returns a 200 OK with the existing order details instead of creating a duplicate row.
+</div>
+
+<div class="module-card">
+  <strong>2. Atomic Inventory Decrementing</strong><br>
+  The <code>menu_items</code> table now includes a <code>stock_count</code> integer. The checkout transaction utilizes an atomic SQL constraint: <code>UPDATE menu_items SET stock_count = stock_count - X WHERE id = Y AND stock_count >= X</code>. If this returns 0 rows, the transaction rolls back, and the API throws a 409 Conflict.
+</div>
+
+<div class="module-card">
+  <strong>3. Decoupled Worker Queues (Celery + Redis)</strong><br>
+  Training a Scikit-Learn Random Forest model inside a FastAPI background task will block the ASGI event loop. We isolate ML training, report generation, and asynchronous WhatsApp webhook processing to a dedicated Celery worker backed by Redis.
+</div>
+
+<div class="module-card">
+  <strong>4. WhatsApp Ingestion Layer & OpenRouter</strong><br>
+  A FastAPI webhook receives raw text from WhatsApp. This text is passed to a Celery worker, which pings the OpenRouter API (using a structured LLM prompt) to extract customer intent and map it directly into the strict Pydantic ordering schema, bypassing the frontend entirely.
+</div>
+
+<div class="module-card">
+  <strong>5. Dynamic Surge Pricing</strong><br>
+  The Random Forest demand forecast drives a <code>surge_active</code> boolean state in the database. When active, the backend pricing engine automatically overrides the standard 10% bulk discount rule, protecting throughput and margins.
+</div>
+
+<div class="module-card">
+  <strong>6. Database Schema Evolution</strong><br>
+  <ul>
+    <li><code>menu_items</code>: Add <code>stock_count</code> (Integer) and <code>is_active</code> (Boolean).</li>
+    <li><code>orders</code>: Add <code>idempotency_key</code> (UUID, Unique Index).</li>
+    <li><code>order_line_items</code>: Denormalize <code>price_at_purchase</code> to ensure historical financial immutability.</li>
+  </ul>
+</div>
+
+<h2 class="section">Testing Decisions</h2>
+<p>Tests must exercise external behavior against a dedicated Supabase testing schema. The API is treated strictly as a black box.</p>
+
+<table>
+  <tr><th>Testing Parameter</th><th>Execution Strategy</th></tr>
+  <tr><td>Atomic Inventory</td><td>Simulate concurrent requests attempting to purchase 5 pizzas when only 3 exist in stock. Assert one succeeds, one fails with 409 Conflict, and stock is exactly 0.</td></tr>
+  <tr><td>Idempotency</td><td>Submit the exact same payload with the same <code>idempotency_key</code> twice. Assert the database contains only one order record.</td></tr>
+  <tr><td>Discount & Surge Logic</td><td>Test standard discount thresholds, then toggle <code>surge_active = true</code> and assert the discount is removed from the final calculation.</td></tr>
+  <tr><td>Zero-Trust Pricing</td><td>Submit a payload with an artificially low <code>total_payable</code>; assert the backend recalculates and ignores the client's math.</td></tr>
+</table>
+
+<h2 class="section">Out of Scope</h2>
+<ul>
+  <li><strong>Local LLM Execution:</strong> Explicitly restricted to using the OpenRouter API to handle the AI agent functionality.</li>
+  <li><strong>Real Payment Gateway:</strong> The system records intent (Cash/Card/UPI), but no transaction verification via Stripe/Razorpay is integrated.</li>
+  <li><strong>Multi-Tenancy:</strong> The architecture remains hardcoded for the single SliceMatic New Ashok Nagar outlet.</li>
+</ul>
+
+<div class="page-footer">
+  PizzaFlow — Stage 3 Hardened PRD &nbsp;·&nbsp; Generated for Issue Tracker &nbsp;·&nbsp; FDE Academy
+</div>
+</div>
+
+</body>
+</html>
